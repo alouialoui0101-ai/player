@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>FIFA Player Cards — GoMyCode</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0a1628;font-family:'Rajdhani',sans-serif;min-height:100vh}
+  .app{padding:32px 20px 48px;min-height:100vh;background:linear-gradient(135deg,#071020 0%,#0d2040 50%,#071020 100%)}
+  .title-bar{text-align:center;margin-bottom:32px}
+  .title-bar h1{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:5px;color:#c9a227;margin-bottom:4px}
+  .title-bar p{color:#7a9bb5;font-size:13px;letter-spacing:3px}
+  .filter-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+  .filter-btn{background:rgba(201,162,39,0.08);border:1px solid rgba(201,162,39,0.25);color:#c9a227;padding:6px 18px;border-radius:20px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:all 0.2s}
+  .filter-btn.active{background:rgba(201,162,39,0.25);border-color:#c9a227}
+  .counter{color:#7a9bb5;font-size:12px;text-align:center;letter-spacing:1px;margin-bottom:20px}
+  .grid{display:flex;flex-wrap:wrap;gap:24px;justify-content:center}
+  .card{width:200px;border-radius:12px;overflow:hidden;background:linear-gradient(160deg,#1a2c50 0%,#0d1a30 60%,#091422 100%);border:1px solid rgba(201,162,39,0.35);transition:transform 0.3s ease,box-shadow 0.3s ease;cursor:pointer;position:relative;font-family:'Rajdhani',sans-serif}
+  .card:hover{transform:translateY(-8px) scale(1.04);box-shadow:0 16px 40px rgba(201,162,39,0.25)}
+  .gold-line{height:3px;background:linear-gradient(90deg,transparent,#c9a227,#f0d060,#c9a227,transparent)}
+  .card-header{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px 0}
+  .rating-block{text-align:center;line-height:1}
+  .img-wrap{display:flex;justify-content:center;align-items:flex-end;height:140px;overflow:hidden;margin-top:4px}
+  .img-wrap img{width:130px;height:130px;object-fit:cover;object-position:top;filter:drop-shadow(0 4px 12px rgba(0,0,0,0.7))}
+  .img-fallback{width:90px;height:90px;border-radius:50%;background:rgba(201,162,39,0.1);border:2px solid rgba(201,162,39,0.35);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:30px;color:#c9a227}
+  .card-bottom{background:linear-gradient(0deg,rgba(5,12,25,0.97) 0%,rgba(10,22,40,0.85) 100%);padding:8px 10px 10px}
+  .player-name{font-family:'Bebas Neue',sans-serif;font-size:17px;color:#f0e8c8;letter-spacing:1.5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+  .team-line{font-size:10px;color:#7a9bb5;text-align:center;letter-spacing:1px;margin-bottom:6px}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,0.35),transparent);margin:5px 0}
+  .stats-row{display:flex;justify-content:space-between}
+  .stat{flex:1;text-align:center}
+  .stat-val{font-family:'Bebas Neue',sans-serif;font-size:14px;color:#f0d060;line-height:1.1}
+  .stat-lbl{font-size:8px;color:#5a7a99;letter-spacing:0.5px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+/* ── players.js ── */
+const players = [
+  { id:1, nom:"Lionel Messi", poste:"CAM", equipe:"Inter Miami CF", nationalite:"Argentine", drapeau:"🇦🇷", numeromaillot:10, age:37, note:91, image:"https://upload.wikimedia.org/wikipedia/commons/b/b4/Lionel-Messi-Argentina-2022-FIFA-World-Cup_%28cropped%29.jpg", vitesse:78, tir:94, passe:92, dribble:95, defense:38, physique:65 },
+  { id:2, nom:"Kylian Mbappé", poste:"ST", equipe:"Real Madrid", nationalite:"Française", drapeau:"🇫🇷", numeromaillot:9, age:26, note:93, image:"https://upload.wikimedia.org/wikipedia/commons/5/57/2019-07-17_SFC_vs_PSG_5765_%28cropped%29.jpg", vitesse:97, tir:90, passe:82, dribble:91, defense:40, physique:80 },
+  { id:3, nom:"Erling Haaland", poste:"ST", equipe:"Manchester City", nationalite:"Norvégienne", drapeau:"🇳🇴", numeromaillot:9, age:24, note:92, image:"https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Erling_Haaland_2023-09-09.jpg/440px-Erling_Haaland_2023-09-09.jpg", vitesse:89, tir:95, passe:70, dribble:80, defense:45, physique:93 },
+  { id:4, nom:"Vinicius Jr.", poste:"LW", equipe:"Real Madrid", nationalite:"Brésilienne", drapeau:"🇧🇷", numeromaillot:7, age:24, note:92, image:"https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Vinicius_Junior_2021.jpg/440px-Vinicius_Junior_2021.jpg", vitesse:95, tir:85, passe:78, dribble:94, defense:30, physique:72 },
+  { id:5, nom:"Pedri González", poste:"CM", equipe:"FC Barcelone", nationalite:"Espagnole", drapeau:"🇪🇸", numeromaillot:8, age:22, note:88, image:"https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Pedri_2022_Qatar.jpg/440px-Pedri_2022_Qatar.jpg", vitesse:78, tir:76, passe:90, dribble:89, defense:72, physique:68 },
+  { id:6, nom:"Riyad Mahrez", poste:"RW", equipe:"Al-Ahli FC", nationalite:"Algérienne", drapeau:"🇩🇿", numeromaillot:26, age:33, note:85, image:"https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Riyad_Mahrez_-_2019_Africa_Cup_of_Nations_%28cropped%29.jpg/440px-Riyad_Mahrez_-_2019_Africa_Cup_of_Nations_%28cropped%29.jpg", vitesse:82, tir:84, passe:80, dribble:88, defense:35, physique:65 },
+];
+
+/* ── Player.js ── */
+const Player = ({ nom="Joueur Inconnu", poste="?", equipe="Inconnue", nationalite="Inconnue", drapeau="🏳️", numeromaillot=0, age=0, note=75, image=null, vitesse=75, tir=75, passe=75, dribble=75, defense=75, physique=75 }) => {
+  const [imgOk, setImgOk] = useState(true);
+  const noteColor = note >= 90 ? "#f0d060" : note >= 85 ? "#c9a227" : "#a8c0d0";
+  const initials = nom.split(" ").map(n=>n[0]).join("").slice(0,2);
+  const stats = [{lbl:"VIT",val:vitesse},{lbl:"TIR",val:tir},{lbl:"PAS",val:passe},{lbl:"DRI",val:dribble},{lbl:"DEF",val:defense},{lbl:"PHY",val:physique}];
+
+  return (
+    <div className="card">
+      <div className="gold-line"/>
+      <div className="card-header">
+        <div className="rating-block">
+          <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:"32px",color:noteColor,lineHeight:1}}>{note}</div>
+          <div style={{fontSize:"11px",fontWeight:700,color:"#c9a227",letterSpacing:"1px"}}>{poste}</div>
+        </div>
+        <div style={{fontSize:"22px"}}>{drapeau}</div>
+      </div>
+      <div className="img-wrap">
+        {image && imgOk
+          ? <img src={image} alt={nom} onError={()=>setImgOk(false)}/>
+          : <div className="img-fallback">{initials}</div>}
+      </div>
+      <div className="card-bottom">
+        <div className="player-name">{nom}</div>
+        <div className="team-line">{equipe} · {age} ans · #{numeromaillot}</div>
+        <div className="divider"/>
+        <div className="stats-row">
+          {stats.map(s => (
+            <div key={s.lbl} className="stat">
+              <div className="stat-val">{s.val}</div>
+              <div className="stat-lbl">{s.lbl}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+Player.defaultProps = { nom:"Joueur Inconnu", poste:"?", equipe:"Inconnue", nationalite:"Inconnue", drapeau:"🏳️", numeromaillot:0, age:0, note:75, image:null, vitesse:75, tir:75, passe:75, dribble:75, defense:75, physique:75 };
+
+/* ── PlayersList.js ── */
+const postes = ["Tous","ST","CAM","CM","LW","RW"];
+
+const PlayersList = () => {
+  const [filtre, setFiltre] = useState("Tous");
+  const joueursFiltres = filtre === "Tous" ? players : players.filter(p => p.poste === filtre);
+
+  return (
+    <div>
+      <div className="filter-bar">
+        {postes.map(p => (
+          <button key={p} className={`filter-btn${filtre===p?" active":""}`} onClick={()=>setFiltre(p)}>{p}</button>
+        ))}
+      </div>
+      <p className="counter">{joueursFiltres.length} joueur{joueursFiltres.length>1?"s":""} affiché{joueursFiltres.length>1?"s":""}</p>
+      <div className="grid">
+        {joueursFiltres.map(joueur => <Player key={joueur.id} {...joueur}/>)}
+      </div>
+    </div>
+  );
+};
+
+/* ── App.js ── */
+const App = () => (
+  <div className="app">
+    <div className="title-bar">
+      <h1>⚽ FIFA PLAYERS</h1>
+      <p>ULTIMATE TEAM · CHECKPOINT GOMYCODE</p>
+    </div>
+    <PlayersList/>
+  </div>
+);
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
